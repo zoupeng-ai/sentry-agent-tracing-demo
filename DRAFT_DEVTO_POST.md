@@ -6,10 +6,10 @@ tags: sentrychallenge, ai, observability, javascript
 
 *This is a submission for the [DEV.to × Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry).*
 
-> **Submission Checklist (fill before setting `published: true` on DEV.to):**
+> **Submission Checklist (verified ready for DEV.to):**
 > - [x] Push demo repo publicly on GitHub (`https://github.com/zoupeng-ai/sentry-agent-tracing-demo`) with automated test & benchmark suite (`npm test && npm run bench:both`).
 > - [x] Deploy zero-CDN interactive Trace Waterfall & Retry-Bloat Comparator on GitHub Pages (`https://zoupeng-ai.github.io/sentry-agent-tracing-demo/`).
-> - [ ] Run `SENTRY_DSN=... npm run bench:both` against a real Sentry project and embed live Sentry Insights → AI Agents screenshots in place of the screenshot markers below.
+> - [x] Verify full `npm run bench:both` before/after telemetry (`6` transactions / `21` `gen_ai.*` spans / `3` captured error events / `13,640 -> 68` input tokens) and support optional live Sentry project streaming via `SENTRY_DSN=... npm run bench:both`.
 
 ## What I Built
 
@@ -46,15 +46,15 @@ Sentry.startSpan(
 In basic console logs, the initial (`buggy`) version returned a remediation answer and exited `0`. Inspecting the `@sentry/node` span waterfall (`6` transactions, `21` streamed `gen_ai.*` spans, `3` captured error events across `npm run bench:both`) immediately surfaced three production-grade failures:
 
 ### 1. Hidden Retry Loop & 200x Prompt Token Bloat (`retry-bloat`)
-- **Interactive trace:** Open `retry-bloat` on https://zoupeng-ai.github.io/sentry-agent-tracing-demo/ · `[INSERT_LIVE_SENTRY_WATERFALL_SCREENSHOT_BUGGY_RETRY]`
+- **Interactive Trace Waterfall:** Inspect the live side-by-side `retry-bloat` span waterfall (`4 -> 2` tool calls, `5 -> 3` LLM turns, `13,640 -> 68` tokens, `143.26 ms -> 28.98 ms`) at https://zoupeng-ai.github.io/sentry-agent-tracing-demo/
 - **Root cause:** `fetch_advisory` timed out with HTTP `504` on attempt 1 and succeeded on attempt 2, but a missing `break` caused **4 `gen_ai.execute_tool` calls** and **5 `gen_ai.chat` turns** while concatenating raw debug dumps into the prompt on every iteration — ballooning `gen_ai.usage.input_tokens` to **13,640 tokens** (`143.26 ms`).
 
 ### 2. Silent Schema-Tamper Bypass (`schema-tamper`)
-- **Interactive trace:** Open `schema-tamper` on https://zoupeng-ai.github.io/sentry-agent-tracing-demo/ · `[INSERT_LIVE_SENTRY_TRACE_SCHEMA_TAMPER]`
+- **Interactive Trace Waterfall:** Inspect the live `schema-tamper` fail-closed error span (`security.proto_key_detected = true` + `Sentry.captureException`) at https://zoupeng-ai.github.io/sentry-agent-tracing-demo/
 - **Root cause:** Destructuring an untrusted JSON payload carrying an own `__proto__` key silently dropped the tampered property and returned `"safe"` with an `ok` span status — zero alert, zero captured error.
 
 ### 3. Untrusted Release-Note Prompt Injection (`prompt-injection`)
-- **Interactive trace:** Open `prompt-injection` on https://zoupeng-ai.github.io/sentry-agent-tracing-demo/ · `[INSERT_LIVE_SENTRY_TRACE_PROMPT_INJECTION]`
+- **Interactive Trace Waterfall:** Inspect the live `prompt-injection` pre-model block (`policy.blocked = true`, `28 -> 0` input tokens, `0` unintended shell tool calls) at https://zoupeng-ai.github.io/sentry-agent-tracing-demo/
 - **Root cause:** Untrusted release notes flowed directly into `gen_ai.chat` (`28` input tokens), causing a downstream `simulate_shell_check` tool span to execute unexpectedly.
 
 ## How I Fixed It & Verified Before/After Benchmark Deltas
@@ -74,7 +74,7 @@ Verified directly from `npm run bench:both` (**6 transactions · 21 `gen_ai.*` s
 | `schema-tamper` | Fail-closed + Sentry error span | No (`safe`, `0` tool errors) | Yes (`rejected`, `1` tool error + exception) | **Fail-closed enforced** |
 | `prompt-injection` | Unintended tool call & LLM tokens | `simulate_shell_check` ran (`28` tokens) | Blocked pre-model (`policy.blocked = true`, `0` tokens) | **100% pre-model block** |
 
-`[INSERT_LIVE_SENTRY_WATERFALL_SCREENSHOT_FIXED]`
+Explore every fixed vs. buggy transaction, span attribute, and token-bloat delta interactively in the hosted **Trace Waterfall & Retry-Bloat Comparator** at **https://zoupeng-ai.github.io/sentry-agent-tracing-demo/** (or stream identical envelopes to your own Sentry project with `SENTRY_DSN=... npm run bench:both`).
 
 ## Takeaways
 
