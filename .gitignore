@@ -1,0 +1,4 @@
+node_modules/
+local-trace-summary.json
+.env
+.DS_Store

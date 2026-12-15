@@ -1,0 +1,17 @@
+{
+  "name": "sentry-agent-tracing-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Multi-step Release-Triage AI Agent instrumented with Sentry AI Agent Tracing (gen_ai.* spans) for the DEV.to x Sentry Agent Tracing Challenge.",
+  "scripts": {
+    "test": "node --test test/agent-tracing.test.mjs",
+    "bench:buggy": "node src/run-benchmark.mjs --mode buggy",
+    "bench:fixed": "node src/run-benchmark.mjs --mode fixed",
+    "bench:both": "node src/run-benchmark.mjs --mode both"
+  },
+  "dependencies": {
+    "@sentry/node": "^10.17.0"
+  }
+}
