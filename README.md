@@ -2,8 +2,11 @@
 
 Runnable multi-step AI Agent benchmark instrumented with official `@sentry/node` **AI Agent Tracing** (`gen_ai.invoke_agent`, `gen_ai.chat`, `gen_ai.execute_tool`), prepared for the **DEV.to × Sentry Agent Tracing Challenge** (Dec 9–27, 2026; `#sentrychallenge`).
 
+- **Live Interactive Trace Waterfall & Retry-Bloat Comparator:** https://zoupeng-ai.github.io/sentry-agent-tracing-demo/
 - **Public repository:** https://github.com/zoupeng-ai/sentry-agent-tracing-demo
 - **License:** [Apache-2.0](./LICENSE)
+
+Verified benchmark totals (`npm run bench:both`): **6 transactions**, **21 `gen_ai.*` spans**, **3 captured error events**, and **`13,640 → 68` input token reduction** (-99.5%) in `retry-bloat`.
 
 ## What It Demonstrates
 
